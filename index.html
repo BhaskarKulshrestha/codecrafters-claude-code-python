@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Claude Code - AI-Powered Coding Assistant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f6f4f0;
+            --bg-accent: #191816;
+            --text-primary: #1e1915;
+            --text-secondary: #59544c;
+            --text-accent: #d97706;
+            --border-color: #e8e4dc;
+            --accent-orange: #cc785c;
+            --accent-warm: #f7f5f2;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+            line-height: 1.6;
+            color: var(--text-primary);
+            background: var(--bg-primary);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        /* Header */
+        header {
+            padding: 1.5rem 0;
+            border-bottom: 1px solid var(--border-color);
+            background: var(--bg-primary);
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #cc785c 0%, #d97706 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.95rem;
+            transition: color 0.2s;
+        }
+
+        .nav-links a:hover {
+            color: var(--text-primary);
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 6rem 0 4rem;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: 4rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            line-height: 1.1;
+            letter-spacing: -0.02em;
+        }
+
+        .hero .gradient-text {
+            background: linear-gradient(135deg, #cc785c 0%, #d97706 50%, #ea580c 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero p {
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+            max-width: 700px;
+            margin: 0 auto 2.5rem;
+            line-height: 1.7;
+        }
+
+        .cta-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.875rem 2rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.2s;
+            display: inline-block;
+            cursor: pointer;
+            border: none;
+        }
+
+        .btn-primary {
+            background: var(--bg-accent);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2d2a26;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: var(--accent-warm);
+            transform: translateY(-1px);
+        }
+
+        /* Features Section */
+        .features {
+            padding: 5rem 0;
+            background: var(--bg-secondary);
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 3rem;
+            letter-spacing: -0.02em;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .feature-card {
+            background: var(--bg-primary);
+            padding: 2rem;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.08);
+        }
+
+        .feature-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #cc785c 0%, #d97706 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.25rem;
+            font-size: 1.5rem;
+        }
+
+        .feature-card h3 {
+            font-size: 1.4rem;
+            margin-bottom: 0.75rem;
+            font-weight: 600;
+        }
+
+        .feature-card p {
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* Code Example Section */
+        .code-example {
+            padding: 5rem 0;
+        }
+
+        .code-container {
+            background: var(--bg-accent);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-top: 2rem;
+            overflow-x: auto;
+        }
+
+        .code-header {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .code-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #4a4642;
+        }
+
+        pre {
+            color: #e5e2dc;
+            font-family: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, monospace;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        .code-comment {
+            color: #8b8378;
+        }
+
+        .code-keyword {
+            color: #f4a261;
+        }
+
+        .code-string {
+            color: #a8dadc;
+        }
+
+        .code-function {
+            color: #e9c46a;
+        }
+
+        /* Tech Stack */
+        .tech-stack {
+            padding: 5rem 0;
+            background: var(--bg-secondary);
+        }
+
+        .tech-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .tech-item {
+            background: var(--bg-primary);
+            padding: 1.5rem;
+            border-radius: 10px;
+            text-align: center;
+            border: 1px solid var(--border-color);
+            font-weight: 500;
+        }
+
+        /* Footer */
+        footer {
+            padding: 3rem 0;
+            border-top: 1px solid var(--border-color);
+            background: var(--bg-primary);
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+        }
+
+        .footer-section h4 {
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        .footer-links {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 0.5rem;
+        }
+
+        .footer-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+
+        .footer-links a:hover {
+            color: var(--text-primary);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+
+            .hero p {
+                font-size: 1.1rem;
+            }
+
+            .section-title {
+                font-size: 2rem;
+            }
+
+            .nav-links {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="container">
+            <a href="#" class="logo">
+                <div class="logo-icon">C</div>
+                Claude Code
+            </a>
+            <ul class="nav-links">
+                <li><a href="#features">Features</a></li>
+                <li><a href="#how-it-works">How It Works</a></li>
+                <li><a href="#docs">Documentation</a></li>
+                <li><a href="https://github.com">GitHub</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero">
+            <div class="container">
+                <h1>
+                    Build Your Own<br>
+                    <span class="gradient-text">Claude Code</span>
+                </h1>
+                <p>
+                    An AI-powered coding assistant that understands your code and performs actions through intelligent tool calls. 
+                    Learn to build sophisticated LLM agents from scratch.
+                </p>
+                <div class="cta-buttons">
+                    <a href="#get-started" class="btn btn-primary">Get Started</a>
+                    <a href="https://codecrafters.io" class="btn btn-secondary">CodeCrafters Challenge</a>
+                </div>
+            </div>
+        </section>
+
+        <section class="features" id="features">
+            <div class="container">
+                <h2 class="section-title">Powerful Features</h2>
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon">📖</div>
+                        <h3>File Reading</h3>
+                        <p>Read and analyze file contents intelligently. The assistant can access and understand code across your entire project.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">✍️</div>
+                        <h3>File Writing</h3>
+                        <p>Generate and modify files with precision. Create new code, update existing files, and maintain consistency across your codebase.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">⚡</div>
+                        <h3>Command Execution</h3>
+                        <p>Execute shell commands directly. Run builds, tests, and deployments through natural language instructions.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🔄</div>
+                        <h3>Agent Loop</h3>
+                        <p>Intelligent multi-step reasoning. The assistant chains tool calls together to accomplish complex tasks autonomously.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🤖</div>
+                        <h3>LLM Integration</h3>
+                        <p>Powered by state-of-the-art language models. Uses OpenRouter API with Claude Haiku for fast, reliable responses.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🛠️</div>
+                        <h3>Tool Calling</h3>
+                        <p>Extensible tool system. Implements OpenAI-compatible function calling for seamless tool integration.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="code-example" id="how-it-works">
+            <div class="container">
+                <h2 class="section-title">See It In Action</h2>
+                <p style="text-align: center; color: var(--text-secondary); max-width: 700px; margin: 0 auto;">
+                    A simple example demonstrating how Claude Code understands your intent and executes the appropriate tools.
+                </p>
+                <div class="code-container">
+                    <div class="code-header">
+                        <div class="code-dot"></div>
+                        <div class="code-dot"></div>
+                        <div class="code-dot"></div>
+                    </div>
+                    <pre><code><span class="code-comment"># Run Claude Code with a natural language prompt</span>
+<span class="code-keyword">python3</span> app/main.py -p <span class="code-string">"Read demo.txt and tell me what number is mentioned"</span>
+
+<span class="code-comment"># The agent automatically:</span>
+<span class="code-comment"># 1. Calls the Read tool to access demo.txt</span>
+<span class="code-comment"># 2. Analyzes the content</span>
+<span class="code-comment"># 3. Extracts and returns the number</span>
+
+<span class="code-comment"># More complex example:</span>
+<span class="code-keyword">python3</span> app/main.py -p <span class="code-string">"Create a new Python file called hello.py that prints 'Hello World'"</span>
+
+<span class="code-comment"># Agent response:</span>
+<span class="code-comment"># 1. Calls Write tool with file_path="hello.py" and appropriate content</span>
+<span class="code-comment"># 2. Confirms file creation</span>
+<span class="code-comment"># 3. Optionally runs it with Bash tool</span></code></pre>
+                </div>
+            </div>
+        </section>
+
+        <section class="tech-stack">
+            <div class="container">
+                <h2 class="section-title">Built With Modern Technologies</h2>
+                <div class="tech-grid">
+                    <div class="tech-item">🐍 Python 3.14</div>
+                    <div class="tech-item">🤖 OpenAI API</div>
+                    <div class="tech-item">🧠 Claude Haiku 4.5</div>
+                    <div class="tech-item">🔧 Function Calling</div>
+                    <div class="tech-item">🔄 OpenRouter</div>
+                    <div class="tech-item">⚙️ RESTful APIs</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="features" id="get-started" style="background: var(--bg-primary);">
+            <div class="container">
+                <h2 class="section-title">Ready to Build?</h2>
+                <p style="text-align: center; color: var(--text-secondary); max-width: 700px; margin: 0 auto 2rem;">
+                    Get started with Claude Code in minutes. Follow the CodeCrafters challenge to build your own AI coding assistant from scratch.
+                </p>
+                <div style="text-align: center;">
+                    <div class="code-container" style="text-align: left; max-width: 600px; margin: 0 auto;">
+                        <div class="code-header">
+                            <div class="code-dot"></div>
+                            <div class="code-dot"></div>
+                            <div class="code-dot"></div>
+                        </div>
+                        <pre><code><span class="code-comment"># Clone the repository</span>
+git clone &lt;your-repo-url&gt;
+
+<span class="code-comment"># Set up your API key</span>
+<span class="code-keyword">export</span> OPENROUTER_API_KEY=<span class="code-string">"your-key-here"</span>
+
+<span class="code-comment"># Run your first command</span>
+./your_program.sh -p <span class="code-string">"Hello, Claude Code!"</span>
+
+<span class="code-comment"># Submit to CodeCrafters</span>
+codecrafters submit</code></pre>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>Project</h4>
+                    <ul class="footer-links">
+                        <li><a href="https://codecrafters.io">CodeCrafters</a></li>
+                        <li><a href="https://github.com">GitHub</a></li>
+                        <li><a href="#docs">Documentation</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Resources</h4>
+                    <ul class="footer-links">
+                        <li><a href="https://openrouter.ai">OpenRouter</a></li>
+                        <li><a href="https://platform.openai.com/docs">OpenAI Docs</a></li>
+                        <li><a href="https://anthropic.com">Anthropic</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Learn</h4>
+                    <ul class="footer-links">
+                        <li><a href="#how-it-works">How It Works</a></li>
+                        <li><a href="#features">Features</a></li>
+                        <li><a href="#examples">Examples</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Community</h4>
+                    <ul class="footer-links">
+                        <li><a href="#">Discord</a></li>
+                        <li><a href="#">Twitter</a></li>
+                        <li><a href="#">Blog</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>© 2026 Claude Code. Built as a CodeCrafters challenge project.</p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>
