@@ -1,6 +1,7 @@
 import argparse
 import json
 import os
+import subprocess
 import sys
 
 from openai import OpenAI
@@ -55,6 +56,23 @@ def main():
                         }
                     },
                     "required": ["file_path", "content"]
+                }
+            }
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "Bash",
+                "description": "Execute a shell command",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "command": {
+                            "type": "string",
+                            "description": "The command to execute"
+                        }
+                    },
+                    "required": ["command"]
                 }
             }
         }
@@ -118,6 +136,31 @@ def main():
                         "tool_call_id": tool_call.id,
                         "content": f"Successfully wrote to {file_path}"
                     })
+                # Execute the Bash tool
+                elif function_name == "Bash":
+                    command = arguments["command"]
+                    try:
+                        result = subprocess.run(
+                            command,
+                            shell=True,
+                            capture_output=True,
+                            text=True,
+                            cwd=os.getcwd()
+                        )
+                        output = result.stdout + result.stderr
+                        # Add tool result to conversation history
+                        messages.append({
+                            "role": "tool",
+                            "tool_call_id": tool_call.id,
+                            "content": output if output else "Command executed successfully"
+                        })
+                    except Exception as e:
+                        # Add error message to conversation history
+                        messages.append({
+                            "role": "tool",
+                            "tool_call_id": tool_call.id,
+                            "content": f"Error executing command: {str(e)}"
+                        })
         else:
             # No tool calls, print final response and exit
             print(message.content)
