@@ -39,36 +39,55 @@ def main():
         }
     ]
 
-    chat = client.chat.completions.create(
-        model="anthropic/claude-haiku-4.5",
-        messages=[{"role": "user", "content": args.p}],
-        tools=tools,
-    )
-
-    if not chat.choices or len(chat.choices) == 0:
-        raise RuntimeError("no choices in response")
+    # Initialize conversation history with the user's prompt
+    messages = [{"role": "user", "content": args.p}]
 
     # You can use print statements as follows for debugging, they'll be visible when running tests.
     print("Logs from your program will appear here!", file=sys.stderr)
 
-    message = chat.choices[0].message
+    # Agent loop: continue until model responds without tool calls
+    while True:
+        chat = client.chat.completions.create(
+            model="anthropic/claude-haiku-4.5",
+            messages=messages,
+            tools=tools,
+        )
 
-    # Check if there are tool calls
-    if message.tool_calls:
-        # Execute the first tool call
-        tool_call = message.tool_calls[0]
-        function_name = tool_call.function.name
-        arguments = json.loads(tool_call.function.arguments)
+        if not chat.choices or len(chat.choices) == 0:
+            raise RuntimeError("no choices in response")
 
-        # Execute the Read tool
-        if function_name == "Read":
-            file_path = arguments["file_path"]
-            with open(file_path, "r") as f:
-                content = f.read()
-            print(content)
-    else:
-        # No tool calls, just print the message content
-        print(message.content)
+        message = chat.choices[0].message
+
+        # Add the assistant's response to conversation history
+        messages.append({
+            "role": "assistant",
+            "content": message.content,
+            "tool_calls": message.tool_calls if message.tool_calls else None
+        })
+
+        # Check if there are tool calls
+        if message.tool_calls:
+            # Execute all tool calls
+            for tool_call in message.tool_calls:
+                function_name = tool_call.function.name
+                arguments = json.loads(tool_call.function.arguments)
+
+                # Execute the Read tool
+                if function_name == "Read":
+                    file_path = arguments["file_path"]
+                    with open(file_path, "r") as f:
+                        content = f.read()
+                    
+                    # Add tool result to conversation history
+                    messages.append({
+                        "role": "tool",
+                        "tool_call_id": tool_call.id,
+                        "content": content
+                    })
+        else:
+            # No tool calls, print final response and exit
+            print(message.content)
+            break
 
 
 if __name__ == "__main__":
